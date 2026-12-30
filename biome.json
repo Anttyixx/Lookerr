@@ -1,5 +1,21 @@
 {
-  "files": { "includes": ["**", "!mockup", "!**/*.md", "!**/dist", "!**/data", "!package-lock.json"] },
-  "formatter": { "indentStyle": "space", "lineWidth": 120 },
-  "javascript": { "formatter": { "quoteStyle": "single" } }
+  "files": {
+    "includes": ["**", "!mockup", "!**/test-results", "!**/*.md", "!**/dist", "!**/data", "!package-lock.json"]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 120
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single"
+    }
+  },
+  "linter": {
+    "rules": {
+      "complexity": {
+        "noImportantStyles": "off"
+      }
+    }
+  }
 }

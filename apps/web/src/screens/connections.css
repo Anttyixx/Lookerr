@@ -1,0 +1,61 @@
+.service > button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 13px 16px;
+  text-align: left;
+}
+.service > button:hover {
+  background: #ffffff08;
+}
+.service > button:focus-visible {
+  outline-offset: -3px;
+}
+.service .tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: #ffffff12;
+  color: #cfd3ee;
+}
+.service .tile svg {
+  width: 20px;
+  height: 20px;
+}
+.service .about {
+  flex: 1;
+  min-width: 0;
+}
+.service strong,
+.service small {
+  display: block;
+}
+.service small {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.service .chevron {
+  width: 18px;
+  height: 18px;
+  color: var(--mute);
+  transition: transform 350ms var(--spring);
+}
+.service.open .chevron {
+  transform: rotate(180deg);
+}
+.service form {
+  gap: 14px;
+  padding: 4px 16px 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+@media (max-width: 760px) {
+  .service .chip {
+    padding: 4px 8px;
+  }
+}

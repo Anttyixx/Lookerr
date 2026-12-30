@@ -25,6 +25,7 @@ The look is Seerr's layout with Apple-style shapes and motion, on a dark violet 
 | Partial | `#34d977` green outline on dark | Half-filled circle |
 | Available | `#34d977` green | Check |
 | Declined | `#f87171` red | X |
+| Failed | `#ff8a3d` orange | Exclamation mark |
 
 Menu counts use the same colors: Requests yellow, Queue purple, Problems red.
 

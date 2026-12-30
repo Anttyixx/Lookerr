@@ -1,39 +1,30 @@
 import '@fontsource-variable/manrope';
 import '@fontsource-variable/outfit';
 import './tokens.css';
-import './app.css';
 import type { AppState } from '@lookerr/shared';
-import { StrictMode, useEffect, useState } from 'react';
+import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App, type Start } from './App.tsx';
+import { api, explain } from './api.ts';
+import { finishPlex } from './signin.ts';
 
-const TEXT: Record<AppState['phase'], string> = {
-  claim: 'The server is running and waiting to be set up.',
-  setup: 'Setup has started.',
-  ready: 'The server is running.',
-};
-
-/** Stands in until the setup and sign-in designs are approved. */
-function App() {
-  const [text, setText] = useState('Connecting to the server…');
-  useEffect(() => {
-    fetch('/api/state')
-      .then((reply) => (reply.ok ? (reply.json() as Promise<AppState>) : Promise.reject()))
-      .then((state) => setText(TEXT[state.phase]))
-      .catch(() => setText('Can’t reach the Lookerr server.'));
-  }, []);
-  return (
-    <main className="placeholder">
-      <h1>Lookerr</h1>
-      <p role="status">{text}</p>
-    </main>
-  );
+/** Outside React, so that a Plex sign-in is only ever finished once. */
+async function begin(): Promise<Start> {
+  const problem = await finishPlex();
+  try {
+    return { state: await api<AppState>('GET', '/state'), problem, error: '' };
+  } catch (error) {
+    return { state: null, problem, error: explain(error) };
+  }
 }
 
 const root = document.getElementById('root');
 if (root) {
-  createRoot(root).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
+  begin().then((start) =>
+    createRoot(root).render(
+      <StrictMode>
+        <App start={start} />
+      </StrictMode>,
+    ),
   );
 }

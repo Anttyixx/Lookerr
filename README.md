@@ -2,7 +2,7 @@
 
 One web app for the everyday side of a Plex media stack. Browse, request, approve, watch downloads and fix problems for movies, TV and music without opening Seerr, Sonarr, Radarr, Lidarr or the download client.
 
-**Status:** stage 1 of 10 is being built. The server's security base works; there is nothing to use yet.
+**Status:** stage 1 of 10 is being built. Setup, Plex sign-in and connecting the apps are built but only tested against simulated services. The main screens come next.
 
 ## The problem
 
@@ -38,7 +38,7 @@ The browser only ever talks to the Lookerr back end. API keys and passwords stay
 | `docs/WORKING-RULES.md` | Rules for Claude Code to follow while building |
 | `CLAUDE.md` | Loads the working rules into every Claude Code session |
 | `mockup/lookerr-mockup.html` | The full mockup code in one file. Open it in a browser |
-| `mockup/stage-1-screens.html` | Proposed setup, sign-in and settings screens |
+| `mockup/stage-1-screens.html` | Approved setup, sign-in and settings screens |
 | `mockup/screenshots/` | Every screen at desktop and phone size |
 
 The mockup uses made-up titles and data and isn't connected to anything. The original screenshots were taken without internet access, so they show a fallback font. The real fonts are Outfit and Manrope, which load when you open the mockup online.
@@ -57,7 +57,7 @@ npm run build
 npm start
 ```
 
-Then open http://localhost:5056. Run all checks with `npm run lint`, `npm run typecheck` and `npm test`.
+Then open http://localhost:5056. The setup code is printed where you ran `npm start`. Run all checks with `npm run lint`, `npm run typecheck`, `npm test` and `npm run test:e2e`.
 
 | Setting | What it does | Default |
 |---|---|---|

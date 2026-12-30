@@ -37,6 +37,11 @@ const MIGRATIONS = [
     updated_at INTEGER NOT NULL
   ) STRICT;
   `,
+  `
+  -- encrypted, see secrets.ts. Used to check that people still have access.
+  ALTER TABLE users ADD COLUMN plex_token TEXT;
+  ALTER TABLE users ADD COLUMN access_checked_at INTEGER NOT NULL DEFAULT 0;
+  `,
 ];
 
 export function openDb(dataDir: string): Db {

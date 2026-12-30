@@ -49,7 +49,7 @@ The mockup's Admin and User switch in Settings is for previewing only. In the re
 
 ## Status values
 
-Not requested, Pending, Approved, Downloading, Partially available, Available, Declined, Failed. The mockup has no Failed status yet; it needs a color and icon that can't be confused with Declined.
+Not requested, Pending, Approved, Downloading, Partially available, Available, Declined, Failed. Failed isn't in the first mockup; its approved look is in `DESIGN.md`.
 
 ## Music requests
 

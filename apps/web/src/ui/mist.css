@@ -1,0 +1,68 @@
+/* Three small textures drawn once, then only moved. */
+.mist {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.mist canvas {
+  position: absolute;
+  width: 120vmax;
+  height: 120vmax;
+  will-change: transform;
+  animation: 32s ease-in-out infinite alternate;
+}
+.mist canvas:nth-child(1) {
+  left: -35vmax;
+  top: -45vmax;
+  opacity: 0.62;
+  animation-name: mist1;
+}
+.mist canvas:nth-child(2) {
+  right: -40vmax;
+  top: -25vmax;
+  opacity: 0.5;
+  animation-name: mist2;
+  animation-duration: 41s;
+}
+.mist canvas:nth-child(3) {
+  left: -10vmax;
+  bottom: -60vmax;
+  opacity: 0.42;
+  animation-name: mist3;
+  animation-duration: 37s;
+}
+@keyframes mist1 {
+  from {
+    transform: translate(-8%, -4%) rotate(0);
+  }
+  50% {
+    transform: translate(16%, 12%) rotate(14deg) scale(1.12);
+  }
+  to {
+    transform: translate(30%, -2%) rotate(26deg);
+  }
+}
+@keyframes mist2 {
+  from {
+    transform: translate(10%, 8%) rotate(0) scale(1.1);
+  }
+  50% {
+    transform: translate(-14%, -8%) rotate(-16deg);
+  }
+  to {
+    transform: translate(-28%, 12%) rotate(-28deg) scale(1.15);
+  }
+}
+@keyframes mist3 {
+  from {
+    transform: translate(-14%, 6%) rotate(8deg);
+  }
+  50% {
+    transform: translate(8%, -14%) rotate(-8deg) scale(1.15);
+  }
+  to {
+    transform: translate(26%, 2%) rotate(-20deg);
+  }
+}

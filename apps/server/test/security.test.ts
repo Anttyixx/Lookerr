@@ -16,7 +16,8 @@ function start(env: NodeJS.ProcessEnv = {}) {
   const lines: string[] = [];
   const redactor = new Redactor();
   const config = { ...readConfig(env), webDir: '/nowhere' };
-  const built = buildApp({ config, db, redactor, writeLog: (line) => lines.push(line) });
+  const box = new SecretBox(Buffer.alloc(32, 7));
+  const built = buildApp({ config, db, redactor, box, writeLog: (line) => lines.push(line) });
   const { app } = built;
   // Stand-ins for later features, one per level of access.
   app.register(async (api) => {

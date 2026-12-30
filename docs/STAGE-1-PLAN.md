@@ -1,6 +1,6 @@
 # Stage 1 plan: Foundation
 
-**Status:** approved 2026-12-30. Step 1 designs are waiting for the owner's review. Steps 2 and 3 are built. Next is step 4.
+**Status:** approved 2026-12-30. The step 1 designs are approved. Steps 2 to 5 are built and tested against simulated services only. Before relying on them, the owner needs to try Plex sign-in with a real account and Test with real apps. Next is step 6, which also brings the Settings screen.
 
 **Done means:** a new person can start one Docker container, claim it, sign in with Plex, connect and test each service, and land in an app shell that matches the mockup. Discover, Requests, Queue and Problems show empty states; their data comes in later stages.
 
@@ -58,7 +58,7 @@ Checked 2026-12-30 against current documentation and published API files, not a 
 | Lidarr | `GET /api/v1/system/status` with `X-Api-Key` | Same |
 | qBittorrent | Sign in, then the app version | API key from 5.2.0, username and password on all versions. Success replies differ before and after 5.2.0. Too many failed sign-ins bans the address, so Test must never retry by itself |
 
-**Plex sign-in.** Lookerr creates a PIN, sends the person to Plex's page, and gets a token when they return. Plex recommends its newer tokens, which last 7 days and are renewed with a signing key. Two things to prove first in step 4 with a real account: how one install holds keys for many users, and that the server list marks the owner. Plex's guide describes the list but not that marker.
+**Plex sign-in.** Lookerr creates a PIN, sends the person to Plex's page, and gets a token when they return. Plex recommends its newer tokens, which last 7 days and are renewed with a signing key, but its guide doesn't say how one install holds keys for many users. Lookerr therefore uses the older long-lived token, which Plex still documents, stored encrypted. Moving to the newer kind only touches `plex.ts` and `users.ts`. Still to prove with a real account: that the server list marks the owner. Plex's guide describes the list but not that marker.
 
 **Crediting requests in Seerr** (used in stage 3). Send the person's Seerr user ID in the `X-API-User` header with each request. Seerr's code supports this, but its documentation doesn't mention it. Don't use the `userId` field with the admin key instead: Seerr then applies the admin's own permissions and approves the request at once, skipping approval. Test this against a real Seerr before relying on it. Each person also needs a Seerr account with permission to request, so stage 1 should store their Plex ID to match them.
 
