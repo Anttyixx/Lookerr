@@ -31,6 +31,9 @@ export function fakeWorld() {
     signsIn: 'token-alex' as string | null,
     plexDown: false,
     refused: new Set<string>(),
+    /** Hosts that don't answer. */
+    offline: new Set<string>(),
+    qbitPassword: 'right-password',
     /** Every call made, to check where secrets were sent. */
     calls: [] as { url: string; headers: Headers }[],
     fetch: (async (input: string | URL | Request, init?: RequestInit) => {
@@ -63,6 +66,7 @@ export function fakeWorld() {
       if (url.pathname !== `/api/${api}/system/status`) return new Response('', { status: 404 });
       return keyed ? Response.json({ appName, version: '4.0.1' }) : new Response('', { status: 401 });
     };
+    if (world.offline.has(url.hostname)) throw new TypeError('fetch failed');
     switch (url.hostname) {
       case 'seerr.test':
         if (url.pathname === '/api/v1/status') return Response.json({ version: '3.2.0', commitTag: 'x' });
@@ -91,7 +95,7 @@ export function fakeWorld() {
       if (headers.get('origin') !== url.origin) return new Response('', { status: 401 });
       const form = init?.body as URLSearchParams;
       if (form.get('username') === 'blocked') return new Response('', { status: 403 });
-      if (form.get('password') !== 'right-password') {
+      if (form.get('password') !== world.qbitPassword) {
         return recent ? new Response('', { status: 401 }) : new Response('Fails.');
       }
       const cookie = { 'set-cookie': `${recent ? 'QBT_SID_8080' : 'SID'}=abc; HttpOnly; path=/` };

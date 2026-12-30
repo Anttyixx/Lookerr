@@ -19,6 +19,15 @@ interface Route {
 
 export function connectionRoutes(api: FastifyInstance, { connections }: Context) {
   api.get('/api/connections', { config: { access: 'admin' } }, async () => connections.list());
+  api.get('/api/connections/status', { config: { access: 'admin' } }, async () => connections.status());
+  api.delete<Pick<Route, 'Params'>>(
+    '/api/connections/:service',
+    { config: { access: 'admin' }, schema: { params: schema.params } },
+    async (req) => {
+      connections.remove(req.params.service);
+      return { ok: true };
+    },
+  );
   api.post<Route>('/api/connections/:service/test', { config: { access: 'admin' }, schema }, async (req) =>
     connections.test(req.params.service, req.body),
   );

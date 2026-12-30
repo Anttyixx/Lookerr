@@ -1,3 +1,4 @@
+import type { People, Person, Role } from '@lookerr/shared';
 import { type Db, getSetting, setSetting } from './db.ts';
 import { type Plex, type PlexAccount, PlexRefused } from './plex.ts';
 import type { Redactor, SecretBox } from './secrets.ts';
@@ -39,6 +40,25 @@ export class Users {
 
   hasOwner(): boolean {
     return !!this.#db.prepare('SELECT 1 FROM users WHERE owner = 1').get();
+  }
+
+  list(now = Date.now()): People {
+    const rows = this.#db
+      .prepare<[number], Omit<Person, 'owner' | 'signedIn'> & { owner: number; signedIn: number }>(
+        `SELECT id, name, role, owner,
+           EXISTS (SELECT 1 FROM sessions WHERE user_id = users.id AND expires_at > ?) AS signedIn
+         FROM users ORDER BY owner DESC, role, name COLLATE NOCASE`,
+      )
+      .all(now);
+    return {
+      server: getSetting(this.#db, 'plex_server_name') ?? 'your server',
+      people: rows.map((row) => ({ ...row, owner: row.owner === 1, signedIn: row.signedIn === 1 })),
+    };
+  }
+
+  /** The owner always stays an admin. Returns false when nothing changed. */
+  setRole(id: number, role: Role): boolean {
+    return this.#db.prepare('UPDATE users SET role = ? WHERE id = ? AND owner = 0').run(role, id).changes > 0;
   }
 
   /** Setup only: records the server and makes its owner the first admin. */

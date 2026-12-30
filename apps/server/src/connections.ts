@@ -4,6 +4,7 @@ import {
   SERVICE_NAMES,
   SERVICES,
   type ServiceId,
+  type ServiceStatus,
   type TestResult,
 } from '@lookerr/shared';
 import { type Credentials, testService } from './connectors/test.ts';
@@ -17,6 +18,8 @@ interface Row {
   credentials: string;
 }
 
+const STATUS_LASTS = 60_000;
+
 const fail = (message: string): TestResult => ({ ok: false, message });
 
 export class Connections {
@@ -24,6 +27,7 @@ export class Connections {
   #box: SecretBox;
   #redactor: Redactor;
   #fetch: Fetch;
+  #status = new Map<ServiceId, { at: number; keep: boolean; result: Promise<TestResult> }>();
 
   constructor(deps: { db: Db; box: SecretBox; redactor: Redactor; fetch: Fetch }) {
     this.#db = deps.db;
@@ -55,15 +59,62 @@ export class Connections {
     return SERVICES.filter((service) => this.#row(service) && !this.get(service)).map((x) => SERVICE_NAMES[x]);
   }
 
+  /** The apps that have been set up. */
+  services(): ServiceId[] {
+    return SERVICES.filter((service) => this.#row(service));
+  }
+
+  remove(service: ServiceId): void {
+    this.#db.prepare('DELETE FROM connections WHERE service = ?').run(service);
+    this.#status.delete(service);
+  }
+
+  /** Whether each app is answering. Checked at most once a minute. */
+  async status(now = Date.now()): Promise<ServiceStatus> {
+    const found = await Promise.all(
+      this.services().map(async (service) => [service, await this.#checkSaved(service, now)] as const),
+    );
+    return Object.fromEntries(found);
+  }
+
+  /** The next check asks every app again. */
+  forgetStatus(): void {
+    this.#status.clear();
+  }
+
+  #checkSaved(service: ServiceId, now: number): Promise<TestResult> {
+    const last = this.#status.get(service);
+    if (last && (last.keep || now - last.at < STATUS_LASTS)) return last.result;
+    const saved = this.get(service);
+    const entry = {
+      at: now,
+      keep: false,
+      result: saved
+        ? testService(this.#fetch, service, saved.url, saved.credentials)
+        : Promise.resolve(fail('Lookerr’s encryption key has changed. Enter the credentials again.')),
+    };
+    this.#status.set(service, entry);
+    // Trying a refused sign-in over and over can get Lookerr blocked,
+    // so that answer stands until the connection is saved again.
+    entry.result.then(
+      (result) => {
+        entry.keep = result.reason === 'refused';
+      },
+      () => this.#status.delete(service),
+    );
+    return entry.result;
+  }
+
   /** Safe to send to an admin's browser. */
   list(): Connection[] {
     return SERVICES.map((service) => {
+      const row = this.#row(service);
       const saved = this.get(service);
       const login = saved?.credentials;
       return {
         service,
-        saved: !!saved,
-        url: saved?.url ?? '',
+        saved: !!row,
+        url: row?.url ?? '',
         method: login?.method ?? 'key',
         username: login?.method === 'password' ? login.username : '',
       };
@@ -85,6 +136,7 @@ export class Connections {
            updated_at = excluded.updated_at`,
       )
       .run(service, url, this.#box.seal(JSON.stringify(credentials), `connection:${service}`), Date.now());
+    this.#status.set(service, { at: Date.now(), keep: false, result: Promise.resolve(result) });
     return result;
   }
 

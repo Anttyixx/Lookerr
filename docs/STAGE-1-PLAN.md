@@ -1,6 +1,6 @@
 # Stage 1 plan: Foundation
 
-**Status:** approved 2026-12-30. The step 1 designs are approved. Steps 2 to 5 are built and tested against simulated services only. Before relying on them, the owner needs to try Plex sign-in with a real account and Test with real apps. Next is step 6, which also brings the Settings screen.
+**Status:** approved 2026-12-30. The step 1 designs are approved. Steps 2 to 6 are built and tested against simulated services only. Before relying on them, the owner needs to try Plex sign-in with a real account and Test with real apps. The search bar is left out until stage 3, when there is something to search. Next is step 7.
 
 **Done means:** a new person can start one Docker container, claim it, sign in with Plex, connect and test each service, and land in an app shell that matches the mockup. Discover, Requests, Queue and Problems show empty states; their data comes in later stages.
 

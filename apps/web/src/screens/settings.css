@@ -1,0 +1,57 @@
+.shell > main > .settings {
+  max-width: 804px;
+  display: flex;
+  flex-direction: column;
+  gap: 34px;
+}
+.settings .unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.settings section > p {
+  color: var(--mute);
+  margin-top: 4px;
+}
+.settings .list,
+.settings section > .message {
+  margin-top: 14px;
+}
+.settings .tip {
+  font-size: 13px;
+  color: var(--mute);
+}
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+.person .face {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  flex: none;
+  font: 600 16px var(--head);
+}
+.person .who {
+  flex: 1;
+  min-width: 90px;
+  overflow-wrap: anywhere;
+}
+.person strong,
+.person small {
+  display: block;
+}
+.person small {
+  color: var(--mute);
+  font-size: 12.5px;
+}
+.person .segments {
+  align-self: center;
+}

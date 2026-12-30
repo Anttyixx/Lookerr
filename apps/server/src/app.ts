@@ -10,6 +10,7 @@ import type { Db } from './db.ts';
 import { Plex } from './plex.ts';
 import { authRoutes } from './routes/auth.ts';
 import { connectionRoutes } from './routes/connections.ts';
+import { peopleRoutes } from './routes/people.ts';
 import { setupRoutes } from './routes/setup.ts';
 import type { Redactor, SecretBox } from './secrets.ts';
 import { IDLE_LIMIT, Sessions } from './sessions.ts';
@@ -153,6 +154,7 @@ export function buildApp(deps: Deps) {
     setupRoutes(api, context);
     authRoutes(api, context);
     connectionRoutes(api, context);
+    peopleRoutes(api, context);
 
     if (existsSync(config.webDir)) {
       await api.register(fastifyStatic, { root: config.webDir, serve: false });

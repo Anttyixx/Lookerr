@@ -11,7 +11,14 @@ export class Failure extends Error {
   }
 }
 
-export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT', path: string, body?: object): Promise<T> {
+/** Sent when the server says this person is signed out or no longer an admin. */
+export const ACCESS_CHANGED = 'lookerr:access-changed';
+
+export async function api<T = unknown>(
+  method: 'GET' | 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: object,
+): Promise<T> {
   let reply: Response;
   try {
     reply = await fetch(`/api${path}`, {
@@ -22,7 +29,11 @@ export async function api<T = unknown>(method: 'GET' | 'POST' | 'PUT', path: str
     throw new Failure({ error: 'offline', message: 'Can’t reach the Lookerr server. Check that it’s running.' });
   }
   const data = await reply.json().catch(() => ({}));
-  if (!reply.ok) throw new Failure(data);
+  if (!reply.ok) {
+    const failure = new Failure(data);
+    if (['signed_out', 'admins_only'].includes(failure.code)) window.dispatchEvent(new Event(ACCESS_CHANGED));
+    throw failure;
+  }
   return data as T;
 }
 

@@ -1,5 +1,12 @@
 import './connections.css';
-import { type Connection, type ConnectionInput, SERVICE_NAMES, type ServiceId, type TestResult } from '@lookerr/shared';
+import {
+  type Connection,
+  type ConnectionInput,
+  SERVICE_NAMES,
+  type ServiceId,
+  type ServiceStatus,
+  type TestResult,
+} from '@lookerr/shared';
 import { type FormEvent, useCallback, useEffect, useState } from 'react';
 import { api, explain } from '../api.ts';
 import { Icon, type IconName } from '../ui/Icon.tsx';
@@ -13,8 +20,9 @@ const ABOUT: Record<ServiceId, { job: string; icon: IconName; port: number }> = 
   qbittorrent: { job: 'Downloads', icon: 'down', port: 8080 },
 };
 
-/** Used in setup and in Settings. */
-export function ConnectionList() {
+/** Used in setup and in Settings. `live` also shows whether each app is answering. */
+export function ConnectionList({ live, changed }: { live?: boolean; changed?: () => Promise<void> }) {
+  const [status, setStatus] = useState<ServiceStatus>({});
   const [items, setItems] = useState<Connection[]>([]);
   const [open, setOpen] = useState<ServiceId | null>(null);
   const [error, setError] = useState('');
@@ -22,10 +30,15 @@ export function ConnectionList() {
     try {
       setItems(await api<Connection[]>('GET', '/connections'));
       setError('');
+      if (live) setStatus(await api<ServiceStatus>('GET', '/connections/status'));
     } catch (e) {
       setError(explain(e));
     }
-  }, []);
+  }, [live]);
+  const saved = async () => {
+    await load();
+    await changed?.();
+  };
   useEffect(() => {
     load();
   }, [load]);
@@ -47,24 +60,44 @@ export function ConnectionList() {
               <strong>{SERVICE_NAMES[item.service]}</strong>
               <small>{ABOUT[item.service].job}</small>
             </span>
-            {item.saved ? (
-              <span className="chip">
-                <Icon name="check" />
-                Connected
-              </span>
-            ) : (
-              <span className="chip off">Not set up</span>
-            )}
+            <Chip saved={item.saved} status={status[item.service]} />
             <Icon name="chevron" className="chevron" />
           </button>
-          {open === item.service && <ConnectionForm item={item} saved={load} />}
+          {open === item.service && (
+            <ConnectionForm item={item} status={status[item.service]} saved={saved} removable={!!live} />
+          )}
         </div>
       ))}
     </div>
   );
 }
 
-function ConnectionForm({ item, saved }: { item: Connection; saved: () => Promise<void> }) {
+function Chip({ saved, status }: { saved: boolean; status: TestResult | undefined }) {
+  if (!saved) return <span className="chip off">Not set up</span>;
+  if (status && !status.ok) {
+    return (
+      <span className="chip failed">
+        <Icon name="bang" />
+        {status.reason === 'offline' ? 'Offline' : 'Needs fixing'}
+      </span>
+    );
+  }
+  return (
+    <span className="chip">
+      <Icon name="check" />
+      Connected
+    </span>
+  );
+}
+
+interface FormProps {
+  item: Connection;
+  status: TestResult | undefined;
+  saved: () => Promise<void>;
+  removable: boolean;
+}
+
+function ConnectionForm({ item, status, saved, removable }: FormProps) {
   const name = SERVICE_NAMES[item.service];
   const [form, setForm] = useState<Required<ConnectionInput>>({
     url: item.url,
@@ -73,7 +106,8 @@ function ConnectionForm({ item, saved }: { item: Connection; saved: () => Promis
     apiKey: '',
     password: '',
   });
-  const [busy, setBusy] = useState<'test' | 'save' | null>(null);
+  const [busy, setBusy] = useState<'test' | 'save' | 'remove' | null>(null);
+  const [sure, setSure] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
 
   const change = (part: Partial<ConnectionInput>) => {
@@ -95,6 +129,20 @@ function ConnectionForm({ item, saved }: { item: Connection; saved: () => Promis
         setForm({ ...form, apiKey: '', password: '' });
         await saved();
       }
+    } catch (e) {
+      setResult({ ok: false, message: explain(e) });
+    }
+    setBusy(null);
+  };
+  const remove = async () => {
+    if (!sure) return setSure(true);
+    setBusy('remove');
+    try {
+      await api('DELETE', `/connections/${item.service}`);
+      setForm({ url: '', method: item.method, username: '', apiKey: '', password: '' });
+      setResult(null);
+      setSure(false);
+      await saved();
     } catch (e) {
       setResult({ ok: false, message: explain(e) });
     }
@@ -155,7 +203,19 @@ function ConnectionForm({ item, saved }: { item: Connection; saved: () => Promis
           </p>
         </>
       )}
-      {result && <Message tone={result.ok ? 'good' : 'bad'}>{result.message}</Message>}
+      {result ? (
+        <Message tone={result.ok ? 'good' : 'bad'}>{result.message}</Message>
+      ) : (
+        item.saved &&
+        status &&
+        !status.ok && (
+          <Message tone="warn">
+            {status.reason === 'offline'
+              ? `${name} isn’t answering right now. The rest of Lookerr still works.`
+              : status.message}
+          </Message>
+        )
+      )}
       <div className="actions">
         <button type="button" className="button quiet" disabled={!!busy} onClick={() => send('test')}>
           {busy === 'test' ? 'Testing…' : 'Test'}
@@ -163,6 +223,11 @@ function ConnectionForm({ item, saved }: { item: Connection; saved: () => Promis
         <button type="submit" className="button" disabled={!!busy}>
           {busy === 'save' ? 'Saving…' : 'Save'}
         </button>
+        {removable && item.saved && (
+          <button type="button" className="button danger" disabled={!!busy} onClick={remove}>
+            {sure ? 'Confirm disconnect' : 'Disconnect'}
+          </button>
+        )}
       </div>
     </form>
   );

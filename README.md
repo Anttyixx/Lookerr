@@ -2,7 +2,7 @@
 
 One web app for the everyday side of a Plex media stack. Browse, request, approve, watch downloads and fix problems for movies, TV and music without opening Seerr, Sonarr, Radarr, Lidarr or the download client.
 
-**Status:** stage 1 of 10 is being built. Setup, Plex sign-in and connecting the apps are built but only tested against simulated services. The main screens come next.
+**Status:** stage 1 of 10 is being built. Setup, Plex sign-in, the menu and Settings are built but only tested against simulated services. The other pages are empty until later stages.
 
 ## The problem
 

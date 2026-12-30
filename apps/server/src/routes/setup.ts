@@ -8,16 +8,17 @@ import { GRANT_LASTS } from '../setup.ts';
 const text = (maxLength: number) => ({ type: 'string', maxLength });
 
 export function setupRoutes(api: FastifyInstance, context: Context) {
-  const { db, setup, users, setCookie, signIn } = context;
+  const { db, setup, users, connections, setCookie, signIn } = context;
   const tries = new Attempts(5, 15 * 60_000);
 
   api.get('/api/state', { config: { access: 'public' } }, async (req): Promise<AppState> => {
     const { user } = req;
-    if (setup.finished) return { phase: 'ready', step: null, user };
-    if (user?.owner) return { phase: 'setup', step: 'services', user };
+    const services = user ? connections.services() : [];
+    if (setup.finished) return { phase: 'ready', step: null, user, services };
+    if (user?.owner) return { phase: 'setup', step: 'services', user, services };
     const token = req.cookies[SETUP];
-    if (!setup.allows(token)) return { phase: 'claim', step: null, user: null };
-    return { phase: 'setup', step: setup.pendingOwner(token) ? 'server' : 'plex', user: null };
+    if (!setup.allows(token)) return { phase: 'claim', step: null, user: null, services };
+    return { phase: 'setup', step: setup.pendingOwner(token) ? 'server' : 'plex', user: null, services };
   });
 
   api.post<{ Body: { code: string } }>(

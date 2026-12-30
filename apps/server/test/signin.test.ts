@@ -1,4 +1,4 @@
-import type { ConnectionInput } from '@lookerr/shared';
+import { type ConnectionInput, isHomeAddress, pagesFor } from '@lookerr/shared';
 import { describe, expect, test } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import { readConfig } from '../src/config.ts';
@@ -27,7 +27,7 @@ function start() {
   /** A browser that keeps its own cookies. */
   function browser() {
     const jar = new Map<string, string>();
-    return async (method: 'GET' | 'POST' | 'PUT', url: string, payload?: object) => {
+    return async (method: 'GET' | 'POST' | 'PUT' | 'DELETE', url: string, payload?: object) => {
       const reply = await built.app.inject({
         method,
         url,
@@ -66,7 +66,7 @@ describe('first-run setup', () => {
     const send = browser();
     const state = async () => (await send('GET', '/api/state')).body;
 
-    expect(await state()).toEqual({ phase: 'claim', step: null, user: null });
+    expect(await state()).toEqual({ phase: 'claim', step: null, user: null, services: [] });
     await send('POST', '/api/setup/claim', { code: setup.code });
     expect((await state()).step).toBe('plex');
     expect((await signIn(send, 'token-alex')).body).toEqual({ next: 'choose_server' });
@@ -268,6 +268,116 @@ describe('connections', () => {
     const send = await start().setUp();
     expect((await send('POST', '/api/connections/nope/test', key('http://radarr.test'))).status).toBe(400);
   });
+});
+
+describe('people', () => {
+  async function withJordan() {
+    const all = start();
+    const owner = await all.setUp();
+    const jordan = all.browser();
+    await all.signIn(jordan, 'token-jordan');
+    return { ...all, owner, jordan };
+  }
+
+  test('an admin can make someone else an admin, at once', async () => {
+    const { owner, jordan } = await withJordan();
+    expect((await owner('GET', '/api/people')).body).toEqual({
+      server: 'Living Room',
+      people: [
+        { id: 1, name: 'Alex', role: 'admin', owner: true, signedIn: true },
+        { id: 2, name: 'Jordan', role: 'user', owner: false, signedIn: true },
+      ],
+    });
+    expect((await jordan('GET', '/api/people')).status).toBe(403);
+    expect((await owner('PUT', '/api/people/2/role', { role: 'admin' })).status).toBe(200);
+    expect((await jordan('GET', '/api/people')).status).toBe(200);
+  });
+
+  test('nobody can raise themselves, and the owner stays an admin', async () => {
+    const { owner, jordan } = await withJordan();
+    expect((await jordan('PUT', '/api/people/2/role', { role: 'admin' })).status).toBe(403);
+    await owner('PUT', '/api/people/2/role', { role: 'admin' });
+    expect((await jordan('PUT', '/api/people/1/role', { role: 'user' })).body.error).toBe('fixed_role');
+    expect((await jordan('PUT', '/api/people/2/role', { role: 'user' })).body.error).toBe('own_role');
+    expect((await owner('PUT', '/api/people/99/role', { role: 'user' })).status).toBe(403);
+    expect((await owner('PUT', '/api/people/2/role', { role: 'owner' })).status).toBe(400);
+  });
+});
+
+describe('connection status', () => {
+  const sonarr = { url: 'http://sonarr.test', method: 'key', apiKey: KEY };
+
+  test('one app being offline leaves the others working', async () => {
+    const { setUp, world, connections } = start();
+    const send = await setUp();
+    await send('PUT', '/api/connections/sonarr', sonarr);
+    await send('PUT', '/api/connections/radarr', { ...sonarr, url: 'http://radarr.test' });
+    world.offline.add('radarr.test');
+    const later = await connections.status(Date.now() + HOUR);
+    expect(later.sonarr?.ok).toBe(true);
+    expect(later.radarr).toMatchObject({ ok: false, reason: 'offline' });
+    expect((await send('GET', '/api/state')).body.services).toEqual(['radarr', 'sonarr']);
+    world.offline.clear();
+    expect((await connections.status(Date.now() + 2 * HOUR)).radarr?.ok).toBe(true);
+  });
+
+  test('a refused sign-in is not tried again until it is saved again', async () => {
+    const { setUp, world, connections } = start();
+    const send = await setUp();
+    const qbit = { url: 'http://qbit-new.test', method: 'password', username: 'admin', password: 'right-password' };
+    await send('PUT', '/api/connections/qbittorrent', qbit);
+    world.qbitPassword = 'changed-password';
+    expect((await connections.status(Date.now() + HOUR)).qbittorrent?.reason).toBe('refused');
+    world.calls.length = 0;
+    await connections.status(Date.now() + 5 * HOUR);
+    expect(world.calls).toEqual([]);
+    await send('PUT', '/api/connections/qbittorrent', { ...qbit, password: 'changed-password' });
+    expect((await connections.status()).qbittorrent?.ok).toBe(true);
+  });
+
+  test('disconnecting forgets the credentials', async () => {
+    const { setUp, db, browser, signIn } = start();
+    const send = await setUp();
+    await send('PUT', '/api/connections/sonarr', sonarr);
+    const user = browser();
+    await signIn(user, 'token-jordan');
+    expect((await user('DELETE', '/api/connections/sonarr')).status).toBe(403);
+    expect((await send('DELETE', '/api/connections/sonarr')).status).toBe(200);
+    expect(db.prepare('SELECT * FROM connections').all()).toEqual([]);
+  });
+});
+
+test('pages follow the role and the connected apps', () => {
+  expect(pagesFor('admin', [])).toEqual(['settings']);
+  expect(pagesFor('admin', ['seerr'])).toEqual(['discover', 'requests', 'settings']);
+  expect(pagesFor('admin', ['sonarr'])).toEqual(['queue', 'problems', 'settings']);
+  expect(pagesFor('user', ['seerr', 'sonarr'])).toEqual(['discover', 'requests', 'settings']);
+});
+
+test('home addresses are told apart from internet ones', () => {
+  for (const home of [
+    'localhost',
+    'tower',
+    'nas.local',
+    '192.168.1.5',
+    '10.0.0.2',
+    '172.20.0.3',
+    '100.100.1.1',
+    '[::1]',
+    '[fd12::1]',
+  ]) {
+    expect([home, isHomeAddress(home)]).toEqual([home, true]);
+  }
+  for (const away of [
+    'lookerr.example.com',
+    '203.0.113.7',
+    '172.32.0.1',
+    '100.128.0.1',
+    '[2001:db8::1]',
+    '10.example.com',
+  ]) {
+    expect([away, isHomeAddress(away)]).toEqual([away, false]);
+  }
 });
 
 test('no key, password or Plex token ever reaches a browser, the log or the database in the clear', async () => {

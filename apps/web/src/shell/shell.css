@@ -1,0 +1,199 @@
+.shell > main {
+  position: fixed;
+  inset: 0 0 0 248px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: calc(90px + env(safe-area-inset-top)) 28px 60px;
+  scrollbar-width: none;
+}
+.shell > main::-webkit-scrollbar {
+  display: none;
+}
+.shell > main > * {
+  max-width: 1244px;
+}
+.shell h1,
+.shell h2 {
+  font-size: 22px;
+}
+.shell .empty {
+  margin-top: 16px;
+  color: var(--mute);
+  padding: 30px;
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: 14px;
+}
+
+/* Content fades out at both ends instead of being cut off. */
+.fade {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+.fade.top {
+  --grown: 0;
+  --cover: 0;
+  top: 0;
+  height: calc(132px + env(safe-area-inset-top));
+  transform-origin: top;
+  transform: scaleY(calc(0.62 + 0.38 * var(--grown)));
+}
+.fade.top > * {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(var(--bg) 10%, #0f1220e6 24%, #0f1220b3 42%, #0f12206b 62%, #0f122029 82%, transparent);
+}
+/* A fuller cover behind the logo once content passes under it. */
+.fade.top > b {
+  opacity: var(--cover);
+  background: linear-gradient(var(--bg) 38%, #0f1220e0 54%, #0f122080 74%, #0f122026 90%, transparent);
+}
+.fade.bottom {
+  bottom: 0;
+  height: 90px;
+  background: linear-gradient(transparent, #0f1220d9 65%, var(--bg));
+}
+
+.shell header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 0;
+  pointer-events: none;
+}
+.shell header .logo {
+  width: 216px;
+  height: 48px;
+  justify-content: center;
+}
+
+.shell nav {
+  position: fixed;
+  z-index: 5;
+  left: 16px;
+  top: calc(80px + env(safe-area-inset-top));
+  bottom: 16px;
+  width: 216px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid #ffffff1c;
+  border-radius: 22px;
+  background: linear-gradient(#ffffff0d, #ffffff03), #171b2ef7;
+  box-shadow: 0 10px 30px #0007;
+}
+.shell nav button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  color: var(--mute);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition:
+    color 300ms,
+    scale 450ms var(--spring);
+}
+.shell nav button:active {
+  scale: 0.93;
+  transition-duration: 100ms;
+}
+.shell nav button[aria-current] {
+  color: #fff;
+}
+.shell nav button svg {
+  width: 19px;
+  height: 19px;
+  stroke-width: 2;
+}
+.shell nav button[data-page="settings"] {
+  margin-top: auto;
+}
+.highlight {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 14px;
+  background: linear-gradient(90deg, var(--menu-from), var(--menu-to));
+  box-shadow:
+    0 6px 18px #6a58f04d,
+    inset 0 1px #ffffff4d,
+    inset 0 0 0 0.5px #ffffff33;
+}
+@media (hover: hover) {
+  .shell nav button:not([aria-current]):hover {
+    color: #fff;
+    background: #ffffff0d;
+  }
+}
+
+@media (max-width: 760px) {
+  .shell > main {
+    left: 0;
+    padding: calc(74px + env(safe-area-inset-top)) 16px calc(92px + env(safe-area-inset-bottom));
+  }
+  .fade.top {
+    height: calc(112px + env(safe-area-inset-top));
+  }
+  .fade.top > b {
+    background: linear-gradient(var(--bg) 52%, #0f1220e0 64%, #0f122080 80%, #0f122026 92%, transparent);
+  }
+  .fade.bottom {
+    background: linear-gradient(transparent, #0f1220d9 42%, var(--bg) 72%);
+  }
+  .shell header {
+    padding-top: calc(10px + env(safe-area-inset-top));
+  }
+  .shell header .logo {
+    width: auto;
+    height: 44px;
+    gap: 6px;
+  }
+  .shell header .logo svg {
+    width: 32px;
+    height: 32px;
+  }
+  .shell header .logo span {
+    font-size: 24px;
+  }
+  .shell nav {
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: max(6px, calc(env(safe-area-inset-bottom) - 16px));
+    width: auto;
+    flex-direction: row;
+    padding: 5px;
+    border-radius: 99px;
+  }
+  .shell nav button {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    justify-content: center;
+    gap: 1px;
+    font-size: 10.5px;
+    padding: 10px 0;
+    border-radius: 99px;
+  }
+  .shell nav button[data-page="settings"] {
+    margin-top: 0;
+  }
+  .highlight {
+    border-radius: 99px;
+  }
+}
+@media (max-width: 480px) {
+  .shell > main {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+}

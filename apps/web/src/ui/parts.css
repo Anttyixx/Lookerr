@@ -124,6 +124,10 @@
 .button.quiet {
   background: #ffffff17;
 }
+.button.danger {
+  background: #f8717126;
+  color: #ffb3bd;
+}
 .button.big {
   width: 100%;
   min-height: 50px;
@@ -251,6 +255,9 @@
   font-weight: 600;
   font-size: 13px;
 }
+.segments button:disabled {
+  cursor: default;
+}
 .segments button[aria-pressed="true"] {
   background: var(--accent);
   color: #fff;
@@ -272,6 +279,9 @@
   width: 12.6px;
   height: 12.6px;
   stroke-width: 3.8;
+}
+.chip.failed {
+  background: var(--failed);
 }
 .chip.off {
   background: #ffffff14;

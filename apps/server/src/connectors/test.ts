@@ -8,7 +8,11 @@ const good = (service: ServiceId, version: unknown): TestResult => ({
   ok: true,
   message: `Connected to ${SERVICE_NAMES[service]}${typeof version === 'string' && version ? ` ${version.replace(/^v/, '')}` : ''}.`,
 });
-const bad = (message: string): TestResult => ({ ok: false, message });
+const bad = (message: string, reason?: TestResult['reason']): TestResult => ({
+  ok: false,
+  message,
+  ...(reason ? { reason } : {}),
+});
 
 /** Checks an address and its credentials. Only reads, and never retries. */
 export async function testService(
@@ -30,6 +34,7 @@ export async function testService(
         (/^https?:\/\/(localhost|127\.|\[::1\])/.test(url)
           ? ' In Docker, “localhost” means Lookerr’s own container, so use the server’s address instead.'
           : ''),
+      'offline',
     );
   }
 }
@@ -37,7 +42,7 @@ export async function testService(
 const notThis = (name: string) =>
   bad(`Something answered, but it isn’t ${name}. Check the port number, and the path if you use one.`);
 const refusedKey = (name: string) =>
-  bad(`${name} refused that key. Check that you copied all of it, and that the address is ${name}’s.`);
+  bad(`${name} refused that key. Check that you copied all of it, and that the address is ${name}’s.`, 'refused');
 
 async function testArr(fetcher: Fetch, service: ServiceId, url: string, apiKey: string): Promise<TestResult> {
   const name = SERVICE_NAMES[service];
@@ -74,7 +79,10 @@ async function testQbittorrent(fetcher: Fetch, url: string, credentials: Credent
       headers: { authorization: `Bearer ${credentials.apiKey}` },
     });
     if (reply.status === 401 || reply.status === 403) {
-      return bad('qBittorrent refused that key. Keys need version 5.2 or newer. On older versions, use a password.');
+      return bad(
+        'qBittorrent refused that key. Keys need version 5.2 or newer. On older versions, use a password.',
+        'refused',
+      );
     }
     const version = reply.ok ? await reply.text() : '';
     return isVersion(version) ? good('qbittorrent', version) : notThis('qBittorrent');
@@ -88,13 +96,17 @@ async function testQbittorrent(fetcher: Fetch, url: string, credentials: Credent
     body: new URLSearchParams({ username: credentials.username, password: credentials.password }),
   });
   if (login.status === 403) {
-    return bad('qBittorrent has blocked Lookerr after too many wrong tries. Wait an hour or restart qBittorrent.');
+    return bad(
+      'qBittorrent has blocked Lookerr after too many wrong tries. Wait an hour or restart qBittorrent.',
+      'refused',
+    );
   }
   const cookie = login.headers.getSetCookie()[0]?.split(';')[0];
   // Before 5.2.0 a wrong password also answers 200, but without a cookie.
   if (login.status === 401 || (login.status === 200 && !cookie && (await login.text()).startsWith('Fail'))) {
     return bad(
       'qBittorrent refused that username or password. Too many wrong tries can block Lookerr, so check them before testing again.',
+      'refused',
     );
   }
   if (!login.ok || !cookie) return notThis('qBittorrent');
