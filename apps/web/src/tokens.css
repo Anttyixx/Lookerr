@@ -1,0 +1,42 @@
+/* Shared values from docs/DESIGN.md. Use these instead of raw colors and times. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0f1220;
+  --panel: #171b2e;
+  --line: #2a3050;
+  --text: #eef0fa;
+  --mute: #9aa1c0;
+  --accent: #7c6cff;
+  --menu-from: #6a58f0;
+  --menu-to: #8a5cf0;
+  --logo-from: #a678ff;
+  --logo-to: #4cc3ff;
+
+  --pending: #facc15;
+  --approved: #5cc8ff;
+  --downloading: #c792ff;
+  --available: #34d977;
+  --declined: #f87171;
+
+  --head: "Outfit Variable", system-ui, sans-serif;
+  --body: "Manrope Variable", system-ui, sans-serif;
+
+  --move: cubic-bezier(0.42, 0.12, 0.12, 1);
+  --move-open: 640ms;
+  --move-close: 520ms;
+  --search: cubic-bezier(0.32, 0.12, 0.08, 1);
+  --search-time: 520ms;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 14px / 1.5 var(--body);
+}

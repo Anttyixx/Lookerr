@@ -2,7 +2,7 @@
 
 One web app for the everyday side of a Plex media stack. Browse, request, approve, watch downloads and fix problems for movies, TV and music without opening Seerr, Sonarr, Radarr, Lidarr or the download client.
 
-**Status:** design finished as a clickable mockup. No app code has been written yet.
+**Status:** stage 1 of 10 is being built. The server's security base works; there is nothing to use yet.
 
 ## The problem
 
@@ -32,21 +32,40 @@ The browser only ever talks to the Lookerr back end. API keys and passwords stay
 | File | What it is |
 |---|---|
 | `docs/SPEC.md` | What to build, the architecture and the build order |
-| `docs/STAGE-1-PLAN.md` | Proposed plan for the first build stage |
+| `docs/STAGE-1-PLAN.md` | Approved plan for the first build stage |
 | `docs/FEATURES.md` | All 79 features found across the stack, sorted into move, maybe and leave |
 | `docs/DESIGN.md` | Colors, sizes, animations and behavior the real app should match |
 | `docs/WORKING-RULES.md` | Rules for Claude Code to follow while building |
 | `CLAUDE.md` | Loads the working rules into every Claude Code session |
 | `mockup/lookerr-mockup.html` | The full mockup code in one file. Open it in a browser |
+| `mockup/stage-1-screens.html` | Proposed setup, sign-in and settings screens |
 | `mockup/screenshots/` | Every screen at desktop and phone size |
 
-The mockup uses made-up titles and data and isn't connected to anything. The screenshots were taken without internet access, so they show a fallback font. The real fonts are Outfit and Manrope, which load when you open the mockup online.
+The mockup uses made-up titles and data and isn't connected to anything. The original screenshots were taken without internet access, so they show a fallback font. The real fonts are Outfit and Manrope, which load when you open the mockup online.
 
 ## Getting started with Claude Code
 
-Open Claude Code in this repository. `CLAUDE.md` loads the working rules automatically. To start building, paste this:
+Open Claude Code in this repository. `CLAUDE.md` loads the working rules automatically. Ask it to continue with the plan in `docs/STAGE-1-PLAN.md`.
 
-> Read README.md and everything in docs/, then open mockup/lookerr-mockup.html and look at the screenshots. Ask me the open questions in docs/SPEC.md. Then plan stage 1 and show me the plan before writing any code.
+## Running it for development
+
+Needs Node 22.18 or newer.
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+Then open http://localhost:5056. Run all checks with `npm run lint`, `npm run typecheck` and `npm test`.
+
+| Setting | What it does | Default |
+|---|---|---|
+| `DATA_DIR` | Where the database and encryption key are kept | `data` |
+| `PORT`, `HOST` | Where the server listens | `5056`, all addresses |
+| `PUBLIC_URL` | The address people open, such as `https://lookerr.example.com` | Not set |
+| `TRUST_PROXY` | Number of reverse proxies in front, or their addresses | None trusted |
+| `SECRET_KEY` | Encryption key of at least 32 random characters | Created in `DATA_DIR` |
 
 ## Links
 

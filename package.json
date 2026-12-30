@@ -1,0 +1,27 @@
+{
+  "name": "lookerr",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w @lookerr/server",
+    "dev:web": "npm run dev -w @lookerr/web",
+    "build": "npm run build -w @lookerr/web",
+    "start": "npm start -w @lookerr/server",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test -w @lookerr/server"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "@types/node": "^22.20.8",
+    "typescript": "^7.1.2"
+  }
+}

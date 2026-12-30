@@ -1,6 +1,6 @@
 # Stage 1 plan: Foundation
 
-**Status:** proposed, waiting for the owner's approval. No code until then.
+**Status:** approved 2026-12-30. Step 1 designs are waiting for the owner's review. Steps 2 and 3 are built. Next is step 4.
 
 **Done means:** a new person can start one Docker container, claim it, sign in with Plex, connect and test each service, and land in an app shell that matches the mockup. Discover, Requests, Queue and Problems show empty states; their data comes in later stages.
 
