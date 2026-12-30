@@ -46,16 +46,21 @@ Steps 2 to 4 can go ahead while the step 1 designs are being reviewed.
 - One service being offline leaves everything else working.
 - Compared side by side with the mockup at desktop width and 390 px, in Chrome and WebKit. The owner checks once on a real iPhone.
 
-## What is confirmed about the services
+## What the service documentation says
 
-| Service | Confirmed | Still to check before writing its connector |
+Checked 2026-12-30 against current documentation and published API files, not a live server. Check again against the owner's installed versions.
+
+| Service | Test button calls | Notes |
 |---|---|---|
-| qBittorrent | From its wiki: username and password sign-in on all versions, API key from 5.2.0. Sign-in answers differ before and after 5.2.0. Too many failures bans the address | Exact version endpoint path |
-| Plex | From forum posts and community notes only: sign-in through a PIN and a Plex page, a newer token type that expires, and a server list with an "owned" marker | All of it against Plex's own documentation, then a real account |
-| Seerr | Nothing | How to test a connection, and how to credit a request to the signed-in user |
-| Sonarr, Radarr, Lidarr | Nothing | How to test a connection |
+| Plex | `GET /identity` for reachability, then the account's server list | See Plex sign-in below |
+| Seerr | `GET /api/v1/auth/me` with `X-Api-Key` | `/status` needs no key, so it can't prove the key works |
+| Sonarr, Radarr | `GET /api/v3/system/status` with `X-Api-Key` | The reply has an app name, which catches a wrong address |
+| Lidarr | `GET /api/v1/system/status` with `X-Api-Key` | Same |
+| qBittorrent | Sign in, then the app version | API key from 5.2.0, username and password on all versions. Success replies differ before and after 5.2.0. Too many failed sign-ins bans the address, so Test must never retry by itself |
 
-The documentation sites for Plex, Seerr, Sonarr, Radarr and Lidarr were blocked by the network settings of the cloud session that wrote this plan. They need to be allowed, or the pages supplied, before steps 4 and 5.
+**Plex sign-in.** Lookerr creates a PIN, sends the person to Plex's page, and gets a token when they return. Plex recommends its newer tokens, which last 7 days and are renewed with a signing key. Two things to prove first in step 4 with a real account: how one install holds keys for many users, and that the server list marks the owner. Plex's guide describes the list but not that marker.
+
+**Crediting requests in Seerr** (used in stage 3). Send the person's Seerr user ID in the `X-API-User` header with each request. Seerr's code supports this, but its documentation doesn't mention it. Don't use the `userId` field with the admin key instead: Seerr then applies the admin's own permissions and approves the request at once, skipping approval. Test this against a real Seerr before relying on it. Each person also needs a Seerr account with permission to request, so stage 1 should store their Plex ID to match them.
 
 ## Still needed from the owner
 
