@@ -1,2 +1,55 @@
 # Lookerr
-A alternative to overseerr.
+
+One web app for the everyday side of a Plex media stack. Browse, request, approve, watch downloads and fix problems for movies, TV and music without opening Seerr, Sonarr, Radarr, Lidarr or the download client.
+
+**Status:** design finished as a clickable mockup. No app code has been written yet.
+
+## The problem
+
+A typical stack uses a separate web page for each job: one to request, one for movies, one for TV, one for music, one for downloads. Checking or fixing anything means jumping between them. Lookerr replaces those front ends for daily use. The original apps keep running in the background and do the actual work.
+
+## Who it's for
+
+- **Users** browse, request, and see the status of every request.
+- **Admins** also approve requests, manage the queue and fix problems.
+- **Other people with their own servers.** Lookerr must install against any similar setup, so nothing about one server may be hardcoded.
+
+## How it works
+
+```
+Browser  ->  Lookerr back end  ->  Seerr        movie and TV discovery, requests, approvals
+                               ->  Radarr       movies
+                               ->  Sonarr       TV
+                               ->  Lidarr       music
+                               ->  qBittorrent  downloads (other clients later)
+                               ->  Plex         sign-in, library
+```
+
+The browser only ever talks to the Lookerr back end. API keys and passwords stay on the server.
+
+## What's in this repository
+
+| File | What it is |
+|---|---|
+| `docs/SPEC.md` | What to build, the architecture and the build order |
+| `docs/FEATURES.md` | All 79 features found across the stack, sorted into move, maybe and leave |
+| `docs/DESIGN.md` | Colors, sizes, animations and behavior the real app should match |
+| `docs/WORKING-RULES.md` | Rules for Claude Code to follow while building |
+| `CLAUDE.md` | Loads the working rules into every Claude Code session |
+| `mockup/lookerr-mockup.html` | The full mockup code in one file. Open it in a browser |
+| `mockup/screenshots/` | Every screen at desktop and phone size |
+
+The mockup uses made-up titles and data and isn't connected to anything. The screenshots were taken without internet access, so they show a fallback font. The real fonts are Outfit and Manrope, which load when you open the mockup online.
+
+## Getting started with Claude Code
+
+Open Claude Code in this repository. `CLAUDE.md` loads the working rules automatically. To start building, paste this:
+
+> Read README.md and everything in docs/, then open mockup/lookerr-mockup.html and look at the screenshots. Ask me the open questions in docs/SPEC.md. Then plan stage 1 and show me the plan before writing any code.
+
+## Links
+
+- [Live mockup](https://claude.ai/artifact/VYPJFNUvjN1FGM11AFrAWj)
+- [Feature list as a sheet](https://claude.ai/artifact/RCpMbVvrAxqSZq9Dp7oQsP) (private to its owner unless shared)
+
+Similar projects worth a look before building: [Prismarr](https://github.com/shoshuo/prismarr), a single interface over the same apps, and SeerrNG, a Seerr fork that adds music.
