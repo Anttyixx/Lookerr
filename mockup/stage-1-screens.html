@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lookerr stage 1 screens</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1220;--panel:#171b2e;--line:#2a3050;--text:#eef0fa;--mute:#9aa1c0;--accent:#7c6cff;--ok:#34d977;--warn:#facc15;--bad:#f87171;--sky:#5cc8ff;--grab:#c792ff;--fail:#ff8a3d;--head:'Outfit',system-ui,sans-serif;--spring:cubic-bezier(.32,.72,0,1)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 Manrope,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--head);line-height:1.2;font-weight:600}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+a{color:#b7a6ff}
+/* mist: three small textures drawn once, then only transformed */
+#mist{position:fixed;inset:0;overflow:hidden;pointer-events:none;contain:strict}
+#mist canvas{position:absolute;width:120vmax;height:120vmax;will-change:transform;animation:32s ease-in-out infinite alternate}
+#mist canvas:nth-child(1){left:-35vmax;top:-45vmax;opacity:.62;animation-name:mist1}
+#mist canvas:nth-child(2){right:-40vmax;top:-25vmax;opacity:.5;animation-name:mist2;animation-duration:41s}
+#mist canvas:nth-child(3){left:-10vmax;bottom:-60vmax;opacity:.42;animation-name:mist3;animation-duration:37s}
+@keyframes mist1{from{transform:translate(-8%,-4%) rotate(0)}50%{transform:translate(16%,12%) rotate(14deg) scale(1.12)}to{transform:translate(30%,-2%) rotate(26deg)}}
+@keyframes mist2{from{transform:translate(10%,8%) rotate(0) scale(1.1)}50%{transform:translate(-14%,-8%) rotate(-16deg)}to{transform:translate(-28%,12%) rotate(-28deg) scale(1.15)}}
+@keyframes mist3{from{transform:translate(-14%,6%) rotate(8deg)}50%{transform:translate(8%,-14%) rotate(-8deg) scale(1.15)}to{transform:translate(26%,2%) rotate(-20deg)}}
+body:has(#veil.on) #mist canvas{animation-play-state:paused}
+
+main{position:relative;z-index:1;min-height:100%;padding-bottom:96px}
+.logo{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.logo svg{width:46px;height:46px;flex:none}
+.logo span{font:700 44px/1 var(--head);letter-spacing:-.02em;background:linear-gradient(90deg,#b7a6ff,#4cc3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* centered pages: setup, sign-in, no access */
+.center{min-height:calc(100vh - 96px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;padding:calc(28px + env(safe-area-inset-top)) 16px 28px}
+.sheet{width:100%;max-width:440px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:28px;display:flex;flex-direction:column;gap:18px}
+.sheet.wide{max-width:640px}
+.sheet h1{font-size:26px}.sheet h1+p{margin-top:6px}.sheet p{color:var(--mute)}
+.steps{display:flex;gap:6px;list-style:none}.steps li{flex:1;font-size:12px;font-weight:700;color:var(--mute)}
+.steps li::before{content:"";display:block;height:4px;border-radius:9px;background:#ffffff1a;margin-bottom:7px}
+.steps .now{color:var(--text)}.steps .now::before,.steps .past::before{background:linear-gradient(90deg,#6a58f0,#8a5cf0)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:10px 18px;min-height:42px;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;transition:scale .45s var(--spring),filter .2s}
+.btn:hover{filter:brightness(1.12)}.btn:active{scale:.95}.btn.alt{background:#ffffff17}.btn.big{width:100%;min-height:50px;font-size:15px}.btn:disabled{background:#ffffff12;color:var(--mute);cursor:default;filter:none;scale:1}
+.plex{background:#e5a00d;color:#17130a}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts.split{justify-content:space-between}
+label.f{display:block;font-weight:700;font-size:13px}label.f input{display:block;margin-top:6px}
+input[type=text],input[type=password]{width:100%;height:46px;border-radius:12px;border:1px solid var(--line);background:#0f1220;padding:0 14px;font-size:16px;font-weight:500}
+input::placeholder{color:#8089ab}input:focus{border-color:#7c6cff;outline:0;box-shadow:0 0 0 3px #7c6cff40}
+.code input{text-align:center;font:600 24px var(--head);letter-spacing:.16em;height:58px;text-transform:uppercase}
+.tip{font-size:13px;color:var(--mute)}
+code{font:12.5px ui-monospace,monospace;background:#0f1220;border:1px solid var(--line);border-radius:7px;padding:2px 7px;color:#cfd3ee}
+.msg{display:flex;gap:9px;align-items:flex-start;border-radius:12px;padding:10px 13px;font-size:13px;font-weight:600;background:#f871711f;color:#ffc0c0}
+.msg.good{background:#34d9771c;color:#8df0b6}.msg.warn{background:#ff8a3d1f;color:#ffc8a3}.msg svg{width:17px;height:17px;margin-top:1px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}.btn svg{width:18px;height:18px}
+.list{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel)}
+.list>*+*{border-top:1px solid var(--line)}
+.pick{display:flex;align-items:center;gap:14px;padding:14px 16px;width:100%;text-align:left;background:#0f122066}
+.pick:not(:disabled):hover{background:#ffffff0a}.pick:disabled{opacity:.6;cursor:default}
+.pick strong,.svc strong{display:block}.pick small,.svc small{display:block;color:var(--mute);font-size:12.5px}
+.dot{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid #4b548a;flex:none}.pick.on .dot{border:7px solid var(--accent)}
+/* service rows */
+.svc>button{display:flex;align-items:center;gap:14px;width:100%;padding:13px 16px;text-align:left}
+.svc>button:hover{background:#ffffff08}
+.mono{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:#ffffff12;color:#cfd3ee}.mono svg{width:20px;height:20px}
+.grow{flex:1;min-width:0}
+.chev{width:18px;height:18px;color:var(--mute);transition:transform .35s var(--spring)}.svc.open .chev{transform:rotate(180deg)}
+.svc form{display:none;padding:4px 16px 18px;gap:14px;flex-direction:column}.svc.open form{display:flex}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:99px;font-size:12px;font-weight:700;padding:3px 10px;white-space:nowrap;background:var(--c);color:#0b0e1a}
+.pill svg{width:12.6px;height:12.6px;stroke-width:3.8}.pill.off{background:#ffffff14;color:var(--mute)}
+.pill.part{background:#0e2a1d;color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
+.seg{display:inline-flex;gap:3px;background:#ffffff0f;border-radius:99px;padding:3px}.seg button{padding:6px 14px;border-radius:99px;color:var(--mute);font-weight:600;font-size:13px}.seg button.on{background:var(--accent);color:#fff}
+/* app frame for Settings */
+.frame header{position:fixed;top:0;left:0;right:0;padding:16px;z-index:3;background:linear-gradient(var(--bg) 40%,transparent)}
+.frame header .logo{width:216px;justify-content:center;height:48px}
+.frame aside{position:fixed;left:16px;top:80px;bottom:16px;width:216px;border:1px solid #ffffff1c;border-radius:22px;padding:8px;background:linear-gradient(#ffffff0d,#ffffff03),#171b2ef7;display:flex;flex-direction:column;gap:2px;z-index:4}
+.frame aside b{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;color:var(--mute);font-weight:600}.frame aside b svg{width:19px;height:19px;stroke-width:2}
+.frame aside b.on{color:#fff;margin-top:auto;background:linear-gradient(90deg,#6a58f0,#8a5cf0)}
+.frame .page{margin-left:248px;padding:90px 28px 40px;max-width:860px}
+.page h2{font-size:22px}.page .sub{color:var(--mute);margin:4px 0 14px}.page section+section{margin-top:34px}
+.person{display:flex;align-items:center;gap:14px;padding:12px 16px;flex-wrap:wrap}.face{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--head);background:hsl(var(--h) 45% 32%)}
+.person small{color:var(--mute);display:block;font-size:12.5px}
+.frame::after{content:"";position:fixed;inset:auto 0 0;height:90px;z-index:3;pointer-events:none;background:linear-gradient(transparent,#0f1220d9 65%,var(--bg))}
+/* status comparison */
+.states{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:16px}
+.art{position:relative;aspect-ratio:2/3;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,hsl(var(--h) 65% 48%),hsl(calc(var(--h) + 60) 55% 14%))}
+.art .chip{position:absolute;top:9px;right:9px;width:20px;height:20px;padding:0;justify-content:center}.art .chip svg{width:12px;height:12px;stroke-width:4}
+.art b{position:absolute;inset:auto 0 0;padding:50px 12px 12px;font:700 16px var(--head);background:linear-gradient(transparent,#05060dbf)}
+.states p{margin-top:9px}
+/* review bar: not part of the design */
+#review{position:fixed;z-index:20;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:calc(100% - 20px);display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;background:#f4f5fb;color:#14172a;border-radius:14px;padding:5px}
+#review button{padding:8px 12px;border-radius:10px;font-weight:700;font-size:13px;white-space:nowrap}#review .on{background:#14172a;color:#fff}
+@media(max-width:760px){
+.logo svg{width:36px;height:36px}.logo span{font-size:30px}.sheet{padding:22px 18px}
+.frame header .logo{width:auto;justify-content:flex-start;height:44px}.frame .page{margin:0;padding:78px 12px 100px}
+.frame aside{inset:auto 10px 72px;width:auto;flex-direction:row;border-radius:99px;padding:5px}.frame aside b{flex:1;flex-direction:column;gap:1px;font-size:10.5px;padding:6px 0;border-radius:99px;margin:0!important}
+main{padding-bottom:140px}
+.svc .pill{padding:4px 8px}.acts .btn{flex:1}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="mist" aria-hidden="true"><canvas></canvas><canvas></canvas><canvas></canvas></div>
+<main id="app"></main>
+<div id="review" role="tablist" aria-label="Screens to review"></div>
+<script>
+const LOGO=`<div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="2" y1="4" x2="38" y2="36"><stop stop-color="#a678ff"/><stop offset="1" stop-color="#4cc3ff"/></linearGradient></defs><g stroke="url(#lg)" stroke-width="6" stroke-linecap="round" fill="none"><path d="M5 5v30M14 9.500v21M23 14v12M32 18.500v3"/></g></svg><span>Lookerr</span></div>`;
+const I={check:'<path d="m4 12.500 5.500 5.500L20 7"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',bang:'<path d="M12 4v10M12 19.500v.1"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',down:'<path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/>',up:'<path d="M7 11v9H3v-9zM7 11l4-8c1.700 0 3 1.300 3 3v3h5.500a2 2 0 0 1 2 2.300l-1.200 7a2 2 0 0 1-2 1.700H7"/>',half:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>',chev:'<path d="m6 9 6 6 6-6"/>',film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 12h18"/>',tv:'<rect x="3" y="6" width="18" height="12" rx="3"/><path d="M9 21h6"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="17.500" cy="16" r="2.500"/>',find:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',play:'<path d="M7 4v16l13-8z"/>',compass:'<circle cx="12" cy="12" r="9"/><path d="m15.5 8.500-2 5-5 2 2-5z"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',tri:'<path d="M12 4 2.500 20h19zM12 10v4m0 3h.01"/>',gear:'<circle cx="12" cy="12" r="3.500"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M18.700 5.300l-2.100 2.100M7.400 16.600l-2.100 2.100"/>'};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
+const msg=(k,n,t)=>`<div class="msg ${k}" role="status">${ic(n)}<span>${t}</span></div>`;
+const steps=n=>`<ol class="steps">${['Claim','Plex','Server','Services'].map((s,i)=>`<li class="${i<n?'past':i===n?'now':''}"${i===n?' aria-current="step"':''}>${s}</li>`).join('')}</ol>`;
+const SV=[
+['Seerr','Finding and requesting movies and TV','find','http://192.0.2.10:5055','key'],
+['Radarr','Movies','film','http://192.0.2.10:7878','key'],
+['Sonarr','TV','tv','http://192.0.2.10:8989','key'],
+['Lidarr','Music','music','http://192.0.2.10:8686','key'],
+['qBittorrent','Downloads','down','http://192.0.2.10:8080','both']];
+/* sample results, so every kind of answer can be reviewed */
+const RESULT={Seerr:['good','check','Connected to Seerr.'],Radarr:['good','check','Connected to Radarr.'],Sonarr:['','x','That address belongs to Radarr, not Sonarr. Check the port number.'],Lidarr:['','x','Nothing answered at that address. Check that Lidarr is running and that this server can reach it.'],qBittorrent:['','x','qBittorrent refused that sign-in. Too many wrong tries can block Lookerr, so check it before testing again.']};
+let state={Seerr:'on',Radarr:'on'},tested={},open='Sonarr',qb='API key',srv=0;
+const chip=n=>state[n]==='on'?`<span class="pill" style="--c:var(--ok)">${ic('check')}Connected</span>`:state[n]==='off'?`<span class="pill" style="--c:var(--fail)">${ic('bang')}Offline</span>`:'<span class="pill off">Not set up</span>';
+const field=(l,t,p,v='')=>`<label class="f">${l}<input type="${t}" placeholder="${p}" value="${v}" autocomplete="off"></label>`;
+const services=()=>`<div class="list">${SV.map(([n,d,i,a,k])=>`<div class="svc ${open===n?'open':''}"><button data-svc="${n}" aria-expanded="${open===n}"><span class="mono">${ic(i)}</span><span class="grow"><strong>${n}</strong><small>${d}</small></span>${chip(n)}${ic('chev','chev')}</button>
+<form>${field('Address','text',a,state[n]?a:'')}${k==='both'?`<div class="seg">${['API key','Password'].map(x=>`<button type="button" class="${x===qb?'on':''}" data-qb="${x}">${x}</button>`).join('')}</div>`:''}
+${k==='both'&&qb==='Password'?field('Username','text','admin')+field('Password','password','Password'):field('API key','password',state[n]?'Saved. Type to replace it':'Paste the key')}
+<p class="tip">${k==='both'?'API keys need qBittorrent 5.2 or newer.':`In ${n}, open Settings, then General, and copy the API key.`}</p>
+${tested[n]?msg(...RESULT[n]):state[n]==='off'?msg('warn','bang',`${n} stopped answering 4 minutes ago. The rest of Lookerr still works.`):''}
+<div class="acts"><button type="button" class="btn alt" data-test="${n}">Test</button><button type="button" class="btn" data-save="${n}">Save</button></div></form></div>`).join('')}</div>`;
+const center=(b,w='')=>`<div class="center">${LOGO}<section class="sheet ${w}">${b}</section></div>`;
+const frame=b=>`<div class="frame"><header>${LOGO}</header><aside>${[['compass','Discover'],['list','Requests'],['down','Queue'],['tri','Problems'],['gear','Settings']].map(([i,t])=>`<b class="${t==='Settings'?'on':''}">${ic(i)}${t}</b>`).join('')}</aside><div class="page">${b}</div></div>`;
+const PX=`<button class="btn big plex">${ic('play')}Continue with Plex</button>`;
+const V={
+'Claim':()=>center(steps(0)+`<div><h1>Set up Lookerr</h1><p>Enter the setup code to show this server is yours.</p></div><label class="f code">Setup code<input type="text" placeholder="XXXX-XXXX" maxlength="9" autocomplete="off" autocapitalize="characters"></label><p class="tip">The code is in the container log. To see it, run <code>docker logs lookerr</code></p><button class="btn big" data-go="Plex">Continue</button>`),
+'Wrong code':()=>center(steps(0)+`<div><h1>Set up Lookerr</h1><p>Enter the setup code to show this server is yours.</p></div><label class="f code">Setup code<input type="text" value="K7QM-2XRA" maxlength="9" aria-invalid="true"></label>${msg('','x','That code doesn\u2019t match. Copy the newest one from the container log. You have 3 tries left before a 15 minute wait.')}<button class="btn big">Continue</button>`),
+'Plex':()=>center(steps(1)+`<div><h1>Sign in with Plex</h1><p>Use the account that owns your Plex server. It becomes the first admin.</p></div>${PX}<p class="tip">You\u2019ll sign in on Plex\u2019s own page and come straight back. Lookerr never sees your Plex password.</p>`),
+'Server':()=>center(steps(2)+`<div><h1>Choose your server</h1><p>Only people with access to this server will be able to sign in.</p></div><div class="list">${[['Living Room','You own this server'],['Backup Box','You own this server']].map(([n,d],i)=>`<button class="pick ${srv===i?'on':''}" data-srv="${i}"><span class="grow"><strong>${n}</strong><small>${d}</small></span><i class="dot"></i></button>`).join('')}<button class="pick" disabled><span class="grow"><strong>Riley\u2019s Plex</strong><small>Shared with you. Only its owner can use it here</small></span></button></div><button class="btn big" data-go="Services">Continue</button>`),
+'Services':()=>center(steps(3)+`<div><h1>Connect your apps</h1><p>Add the ones you use. You can skip any and add them later in Settings.</p></div>${services()}<div class="acts split"><button class="btn alt" data-go="Server">Back</button><button class="btn">Finish setup</button></div>`,'wide'),
+'Sign in':()=>center(`<div><h1>Welcome</h1><p>Sign in with the Plex account you watch with.</p></div>${PX}`),
+'No access':()=>center(`<div><h1>You don\u2019t have access yet</h1><p>You\u2019re signed in to Plex as <strong style="color:var(--text)">jordan_k</strong>, but this server hasn\u2019t been shared with that account.</p></div><p>Ask the server\u2019s owner to share it with you in Plex, then try again.</p><div class="acts"><button class="btn">Try again</button><button class="btn alt">Use a different account</button></div>`),
+'Settings':()=>frame(`<section><h2>Connections</h2><p class="sub">The apps Lookerr works with. Features for apps you don\u2019t connect stay hidden.</p>${services()}</section><section><h2>People</h2><p class="sub">Anyone with access to Living Room in Plex can sign in.</p><div class="list">${[['Alex','Owner',250],['Sam','Admin',150],['Jordan','User',20],['Riley','User',320]].map(([n,r,h])=>`<div class="person"><span class="face" style="--h:${h}">${n[0]}</span><span class="grow"><strong>${n}</strong><small>${r==='Owner'?'Owns the Plex server':'Signed in this week'}</small></span>${r==='Owner'?'<span class="pill off">Always admin</span>':`<span class="seg">${['Admin','User'].map(x=>`<button class="${x===r?'on':''}">${x}</button>`).join('')}</span>`}</div>`).join('')}</div></section>`),
+'Failed status':()=>frame(`<section><h2>All statuses, with Failed added</h2><p class="sub">Failed is orange with an exclamation mark. Declined stays red with an X.</p><div class="states">${[['Pending','--warn','clock',265],['Approved','--sky','up',215],['Downloading','--grab','down',18],['Partial','','half',185],['Available','--ok','check',42],['Declined','--bad','x',190],['Failed','--fail','bang',285]].map(([t,c,i,h])=>`<div><div class="art" style="--h:${h}"><span class="pill chip ${c?'':'part'}" style="--c:var(${c||'--ok'})">${ic(i)}</span><b>Sample title</b></div><p><span class="pill ${c?'':'part'}" style="--c:var(${c||'--ok'})">${ic(i)}${t}</span></p></div>`).join('')}</div></section>`)
+};
+let view=decodeURIComponent(location.hash.slice(1));if(!V[view])view='Claim';
+function draw(){
+ if(view==='Settings'){state.Lidarr='off'}else delete state.Lidarr;
+ document.getElementById('app').innerHTML=V[view]();
+ document.getElementById('review').innerHTML=Object.keys(V).map(k=>`<button role="tab" aria-selected="${k===view}" class="${k===view?'on':''}" data-go="${k}">${k}</button>`).join('');
+}
+document.addEventListener('submit',e=>e.preventDefault());
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.go){view=d.go;history.replaceState(0,'','#'+encodeURIComponent(view));const x=document.getElementById('review').scrollLeft;draw();document.getElementById('review').scrollLeft=x;scrollTo(0,0)}
+ else if(d.svc){open=open===d.svc?'':d.svc;draw()}
+ else if(d.test){tested[d.test]=1;draw()}
+ else if(d.save){tested[d.save]=1;if(RESULT[d.save][0]==='good')state[d.save]='on';draw()}
+ else if(d.qb){qb=d.qb;draw()}
+ else if(d.srv){srv=+d.srv;draw()}
+});
+/* paint each mist texture once, at a small size; the browser stretches it softly */
+document.querySelectorAll('#mist canvas').forEach((c,k)=>{
+ const N=128,rgb=[[124,108,255],[56,140,226],[142,92,240]][k];c.width=c.height=N;
+ const g=c.getContext('2d'),im=g.createImageData(N,N),fade=t=>t*t*(3-2*t);
+ const hash=(x,y)=>{const n=Math.sin(x*127.1+y*311.7+k*74.7)*43758.5453;return n-Math.floor(n)};
+ const noise=(x,y)=>{const a=Math.floor(x),b=Math.floor(y),u=fade(x-a),v=fade(y-b);return (hash(a,b)*(1-u)+hash(a+1,b)*u)*(1-v)+(hash(a,b+1)*(1-u)+hash(a+1,b+1)*u)*v};
+ const cloud=(x,y)=>noise(x,y)*.55+noise(x*2.1,y*2.1)*.3+noise(x*4.3,y*4.3)*.15;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){
+  const u=x/N,v=y/N,w=cloud(u*3+5,v*3)*1.6,d=Math.hypot(u-.5,v-.5)*2,i=(y*N+x)*4;
+  const m=fade(Math.min(1,Math.max(0,(cloud(u*3.2+w,v*3.2+w)-.3)/.45)))*fade(Math.max(0,1-d));
+  im.data[i]=rgb[0];im.data[i+1]=rgb[1];im.data[i+2]=rgb[2];im.data[i+3]=m*150;
+ }
+ g.putImageData(im,0,0);
+});
+
+draw();
+</script></body></html>
