@@ -32,6 +32,7 @@ The browser only ever talks to the Lookerr back end. API keys and passwords stay
 | File | What it is |
 |---|---|
 | `docs/SPEC.md` | What to build, the architecture and the build order |
+| `docs/STAGE-1-PLAN.md` | Proposed plan for the first build stage |
 | `docs/FEATURES.md` | All 79 features found across the stack, sorted into move, maybe and leave |
 | `docs/DESIGN.md` | Colors, sizes, animations and behavior the real app should match |
 | `docs/WORKING-RULES.md` | Rules for Claude Code to follow while building |

@@ -90,5 +90,5 @@ Seerr doesn't handle music here, so Lookerr stores music requests itself. Nothin
 2. Is Bazarr in the stack for subtitles? Is Tautulli in use?
 3. Is Lidarr already set up and working?
 4. What does the server run on (Docker on Linux, Unraid, Windows or something else), and which versions of each app?
-5. Will people use Lookerr only at home, or over the internet? This decides how much sign-in protection stage 1 needs.
+5. ~~Will people use Lookerr only at home, or over the internet?~~ **Answered 2026-12-30: over the internet too.** See `STAGE-1-PLAN.md` for the protection this needs.
 6. Should every user see who requested what, or only the status?
